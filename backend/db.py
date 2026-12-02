@@ -31,6 +31,9 @@ def connect() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
+    # 并发修段（P6>110 抢「空桩发证互斥」）：写锁竞争时统一等待而非立即 SQLITE_BUSY；
+    # 锁服务另有整事务重试兜底。
+    conn.execute("PRAGMA busy_timeout=15000")
     return conn
 
 
@@ -122,6 +125,20 @@ CREATE TABLE IF NOT EXISTS row_locks(
   holder TEXT NOT NULL,
   acquired_at TEXT NOT NULL,
   ttl_seconds INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS molab_clearances(
+  id INTEGER PRIMARY KEY,
+  variety_code TEXT NOT NULL,
+  marker_panel TEXT NOT NULL,
+  receipt_shadow INTEGER NOT NULL DEFAULT 501,
+  verdict TEXT NOT NULL,
+  report_ref TEXT,
+  marker_count INTEGER NOT NULL DEFAULT 0,
+  report_hash TEXT,
+  verified_by TEXT,
+  verified_at TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE(variety_code, marker_panel)
 );
 CREATE TABLE IF NOT EXISTS audit_logs(
   id INTEGER PRIMARY KEY,

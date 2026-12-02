@@ -1,4 +1,5 @@
 const TOKEN_KEY = "seedtrial_token";
+const SESSION_KEY = "seedtrial_session_id";
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY) || "";
@@ -10,8 +11,31 @@ export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+/**
+ * 浏览器级稳定会话号（seedtrial-bugfix-05 并发修段）：
+ * 每个浏览器一份，随 X-Session-Id 上送，后端把锁持锁人记为
+ * `<user>#<session>`，使「空桩发证互斥」两路会话可严格区分；
+ * 不带该头的旧调用仍回退为用户名（保持现网兼容）。
+ */
+export function getSessionId() {
+  let sid = "";
+  try {
+    sid = localStorage.getItem(SESSION_KEY) || "";
+    if (!sid) {
+      sid = "web-" + Date.now().toString(16) + "-" + Math.random().toString(16).slice(2, 10);
+      localStorage.setItem(SESSION_KEY, sid);
+    }
+  } catch {
+    sid = "web-anon-" + Math.random().toString(16).slice(2, 10);
+  }
+  return sid;
+}
+
 async function request(path, opts = {}) {
-  const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+  const headers = Object.assign(
+    { "Content-Type": "application/json", "X-Session-Id": getSessionId() },
+    opts.headers || {}
+  );
   const tok = getToken();
   if (tok) headers.Authorization = `Bearer ${tok}`;
   const res = await fetch(path, { ...opts, headers });

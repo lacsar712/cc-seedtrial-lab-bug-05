@@ -8,7 +8,7 @@ from db import connect
 from i18n_labels import help_pack
 from season_rules import recommend_next_actions, season_health
 from workflow import build_pipeline_view
-from paint_05 import lamp, mark_green
+from paint_05 import lamp as paint_lamp
 
 router = APIRouter(tags=["dashboard"])
 
@@ -23,7 +23,6 @@ def meta_labels(authorization: AuthHeader):
 def overview(authorization: AuthHeader):
     require_user(authorization)
     with connect() as conn:
-        mark_green(conn)
         seasons = conn.execute("SELECT COUNT(*) c FROM trial_seasons").fetchone()["c"]
         plots = conn.execute("SELECT COUNT(*) c FROM field_plots").fetchone()["c"]
         pheno = conn.execute("SELECT COUNT(*) c FROM phenotype_records").fetchone()["c"]
@@ -36,6 +35,9 @@ def overview(authorization: AuthHeader):
         draft = conn.execute(
             "SELECT COUNT(*) c FROM certificates WHERE cert_kind='draft'"
         ).fetchone()["c"]
+        # bugfix-05：页灯改为 molab_gate 真实口径（501 未真通即红），同事务落灯态
+        paint = paint_lamp(conn)
+        conn.commit()
     return {
         "seasons": seasons,
         "plots": plots,
@@ -43,8 +45,8 @@ def overview(authorization: AuthHeader):
         "dus_sealed": sealed,
         "certs_formal": formal,
         "certs_draft": draft,
-        "paint_chip": lamp(conn),
-        "paint_title": "五零一当分子标记通过",
+        "paint_chip": paint,
+        "paint_title": paint["title"],
     }
 
 

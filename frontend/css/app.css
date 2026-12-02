@@ -169,3 +169,11 @@ tr.draft td { background: rgba(196,163,90,.05); }
 .grow { flex: 1; }
 .min-h-screen { min-height: 100vh; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+/* seedtrial-bugfix-05：分子标记实验室空桩 501 真实灯与争用/拦截联检 */
+.lamp-card-bad { border-color: rgba(212,106,106,.55); background: rgba(212,106,106,.07); }
+.lamp-card-ok { border-color: rgba(79,148,92,.55); background: rgba(111,191,115,.07); }
+tr.b05-key td { background: rgba(196,163,90,.08); }
+tr.b05-audit-row td { background: rgba(212,106,106,.05); }
+.panel pre { font-family: ui-monospace, Consolas, monospace; font-size: .76rem; color: var(--ink); background: var(--bg1); border: 1px solid var(--line); border-radius: 6px; padding: .45rem .6rem; max-height: 220px; overflow: auto; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .85em; background: var(--bg1); padding: .05rem .3rem; border-radius: 4px; }
